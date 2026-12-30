@@ -163,10 +163,6 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .tr:nth-child(1){height:36px}.tr:nth-child(2){height:48px}.tr:nth-child(3){height:60px}.tr:nth-child(4){height:72px}.tr:nth-child(5){height:84px}
 .tr.cur{background:var(--g);color:#1b1a17;border-top-color:#fff6}
 .tr.past{background:#4a2520;color:#ffb4a8}
-.stepper{display:flex;gap:10px;align-items:stretch}
-.stepper button{width:68px;min-height:64px;font:400 2.2rem/1 var(--fd);background:var(--slab2);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
-.stepper button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #fff}
-.stepper input[type=text]{width:130px;text-align:center;font-size:2.2rem}
 .tbl{width:100%;border-collapse:collapse;margin-top:8px}
 .tbl th,.tbl td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
 .tbl th{color:var(--mut);font-weight:600}
@@ -177,6 +173,45 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .total{font:400 5rem/1 var(--fd);margin:6px 0}
 .total.ok{color:var(--ok)} .total.bad{color:var(--bad)}
 .hist{margin-top:14px;color:var(--mut)}
+.wide{max-width:none}
+
+/* Parcours : vignettes */
+.vgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:14px 0}
+.vg{position:relative;background:var(--slab);display:flex;flex-direction:column;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.vg::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--g);z-index:2}
+.vg .video{aspect-ratio:16/9}
+.vg .video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.vg .thumb{position:relative;aspect-ratio:16/9;background:#0e0d0b;overflow:hidden}
+.vg .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.vg .tri{width:54px;height:54px}
+.vg .tri::after{border-left-width:18px;border-top-width:11px;border-bottom-width:11px;margin-left:5px}
+.vg .consigne{min-height:0;aspect-ratio:16/9;padding:10px 12px;gap:6px;overflow:auto}
+.vg .consigne p:first-child{font-size:1.1rem}
+.vg .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 12px 0}
+.vg .cap b{font:700 1.25rem/1.1 var(--fb)}
+.vg .lvl{font:400 1.5rem/1 var(--fd);background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vg .zn{padding:0 12px 8px;color:var(--mut);font-size:1rem}
+.vg .ctl{display:flex;gap:6px;padding:0 10px 10px}
+.vg .ctl button{flex:1;min-height:44px;background:var(--slab2);font-weight:600}
+.vg .ctl button:disabled{opacity:.35}
+.vg .ctl button:focus-visible,.vd:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #fff}
+.vg.empty{background:transparent;border:2px dashed var(--line);min-height:150px;display:grid;place-items:center;text-align:center;color:var(--mut);padding:12px;clip-path:none}
+.vg.empty::before{display:none}
+.vg.res-ok{outline:3px solid var(--ok);outline-offset:-3px}
+.vg.res-no{outline:3px solid #a8392c;outline-offset:-3px}
+.vd{background:var(--slab2);font-weight:700;font-size:1.1rem}
+.vd.ok{background:var(--ok);color:#0f200f}
+.vd.no{background:#a8392c;color:#fff}
+.vd:disabled{opacity:.5}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cat{padding:6px 14px;background:var(--slab2);font-weight:600;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.cat.ok{background:var(--g);color:#1b1a17}
+.cat.na{opacity:.5}
+.figlist{margin:10px 0 0 1.2em}
+.figlist li{padding:2px 0}
+.figlist .y{color:var(--ok);font-weight:700}
+.figlist .n{color:var(--bad);font-weight:700}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:12px 0 6px;border-top:1px solid var(--line);margin-top:18px;z-index:5}
 </style>
 </head>
 <body>
@@ -193,15 +228,49 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:4px}
 /* =====================================================================
    RÉGLAGES
    ===================================================================== */
-// Colle ici l'URL de déploiement (application web, finit par /exec) du script de l'évaluation
+// URL du script de l'ÉVALUATION (application web, finit par /exec)
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzLJ6vrEyAPsHBhfop_l4b6fMjUyfuFL1y8wS4X5vv72ZLAD537McFRCKpjEQkq1ouX/exec';
+// URL du script de la VALIDATION des figures (sert à lire les niveaux validés de l'élève)
+const VALID_URL = 'https://script.google.com/macros/s/AKfycbxgb89pnzxW4o1LegTjpdpaHSY4KVDL2_GYqDTVLX97DJ1rIG0WVQckmC-j-NgJt_CqVw/exec';
 const CLASSES = ['5A','5B','5C','5D','5E'];
 const MAX_ESSAIS = 5;
+const NB_FIG = 8;
+
+/* =====================================================================
+   FIGURES — à garder identiques à l'app de validation (parkour_5e.html)
+   ===================================================================== */
+const ZONES = [
+  { id:'acrobaties', nom:'Acrobaties', figures:[
+    { nom:'Réception roulade avant', n:['https://youtu.be/pwfI3zeMueo','https://youtu.be/ZC3grMz5Gug','https://youtu.be/dURQM3bMsHo'] },
+    { nom:'Side flip', n:['https://youtu.be/DM-caIzTzeE','https://youtu.be/JA_n8bw4Cuw','https://youtu.be/GjDMVNRJggs'] },
+    { nom:'Webster', n:['https://youtu.be/0kBbtqKQypA','https://youtu.be/K0yUJTJi_NQ','https://youtu.be/_rmDIwZ-Ukc'] },
+    { nom:'Chute avant', n:['https://youtu.be/6NgzftoJz0U','https://youtu.be/4AZ20MSrXKg','https://youtu.be/WdRe99ZzDoE'] },
+    { nom:'Sortie poutre', n:['https://youtu.be/N6oeff7alto','https://youtu.be/i3wd8ZUd1WM','https://youtu.be/1KCTCGJU1yc'] },
+    { nom:'Walk poutre', n:['se mettre à genoux puis déplacement de 5 pas mini sur la poutre','https://youtu.be/A3f68sjtfa4','https://youtu.be/dfdMaFcyOOI'] }
+  ]},
+  { id:'franchissements', nom:'Franchissements', figures:[
+    { nom:'Saut de chat', n:['https://youtu.be/-R6PchArjAY','https://youtu.be/qDWUPvI46Ac','https://youtu.be/_WSoigi7FuU'] },
+    { nom:'Double saut de chat', n:['https://youtu.be/Zp3Tj-YsJ9c','https://youtu.be/X8_BeNCKOs0','https://youtu.be/Hkek9QPOnT4'] },
+    { nom:'Passe barrière', n:['https://youtu.be/eOVMzpZjiUU','https://youtu.be/a2o2EY26Fes','https://youtu.be/X__IMesroXI'] },
+    { nom:'Reverse', n:['https://youtu.be/B-Q_EaTYtZs','https://youtu.be/aTEQXbdkMc8','https://youtu.be/k2h8nGayHSk'] },
+    { nom:'Passement fluide', n:['https://youtu.be/ge6jWrp_cGA','https://youtu.be/GW7T6ceqEjo','https://youtu.be/yTAz2Yiki0s'] },
+    { nom:'Saut de voleur', n:['https://youtu.be/2yBdVDwV82E','https://youtu.be/7wX8ZAGu-Ac','https://youtu.be/-tdSaiJHnWQ'] },
+    { nom:'Palm Spin', n:['https://youtu.be/_RbU7e2lpeE','https://youtu.be/EQa55ZuafZM','https://youtu.be/7hqfB5q9n-E'] },
+    { nom:'Barres Asym 1', n:['https://youtu.be/r9B9s7Ctnls','https://youtu.be/gfLW-C0zIYE','https://youtu.be/l2Bx1ViCw60'] },
+    { nom:'Barres Asym 2', n:['https://youtu.be/KTSO7vzcZRk','https://youtu.be/bfQ--dJQjNw','https://youtu.be/ILthTncfqCo'] },
+    { nom:'Barres Parallèles', n:['https://youtu.be/2wX9chZl0VQ','https://youtu.be/rTz6r44HyBQ','https://youtu.be/I4XBFt1CNFk'] }
+  ]},
+  { id:'sauts', nom:'Sauts', figures:[
+    { nom:'Tic Tac', n:['https://youtu.be/Qsd3EHUacsQ','https://youtu.be/Gb5n0opBMUc','https://youtu.be/6VkxVk1Xz_A'] },
+    { nom:'Tic Tac demi-tour', n:['https://youtu.be/JwQHB743Vf8','https://youtu.be/e9Z42qTQSyk','https://youtu.be/MDTPFtwoZdE'] },
+    { nom:'Sortie poutre', n:['Saut extension','Saut extension + 180°','Saut extension + 360°'] }
+  ]}
+];
 
 /* =====================================================================
    BARÈME (identique à celui du script Apps Script)
    ===================================================================== */
-function noteIA(ia){ if(ia>=24) return 10; if(ia<8) return 1; return 2+(ia-8)/2; }
+function noteIA(ia){ if(ia<=0) return 0; if(ia>=24) return 10; if(ia<8) return 1; return 2+(ia-8)/2; }
 function noteEssais(e){ return Math.max(0,Math.min(5,6-e)); }
 function noteTemps(s){ return s<=60?5 : s<=70?4 : s<=80?3 : s<=90?2 : 1; }
 function calculer(ia,essai,sec,chute){
@@ -217,11 +286,18 @@ function calculer(ia,essai,sec,chute){
 const $app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+const ucfirst=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fmtN=n=>String(Math.round(n*10)/10).replace('.',',');
 const fmtT=s=>Math.floor(s/60)+"'"+String(s%60).padStart(2,'0');
+const fkey=(z,f)=>z.id+'|'+f.nom;
+const zoneOf=id=>ZONES.find(z=>z.id===id);
+const figOf=(zid,nom)=>{ const z=zoneOf(zid); return z?z.figures.find(f=>f.nom===nom):null; };
+const ytId=u=>{ const m=String(u).match(/youtu\.be\/([\w-]{11})|[?&]v=([\w-]{11})/); return m?(m[1]||m[2]):null; };
 const hasUrl=/^https:\/\/script\.google(usercontent)?\.com\//.test(SCRIPT_URL);
+const hasValid=/^https:\/\/script\.google(usercontent)?\.com\//.test(VALID_URL);
+const lockSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/></svg>';
 const LS={
   get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
@@ -235,21 +311,64 @@ const LS={
        une actualisation de la page ou une sortie du navigateur.
    V = écran affiché (home, ident, bareme, eval)
    ===================================================================== */
-const PKEY='p5e_eval';
+const PKEY='p5e_eval2';
 let P=LS.get(PKEY,null);
+if(P && !Array.isArray(P.figs)) P=null;
 let V=P?'eval':'home';
-const ID={classe:'',pseudo:'',juge:'',ia:''};
+const ID={classe:'',pseudo:'',juge:''};
 let sending=false;
 const persist=()=>{ if(P) LS.set(PKEY,P); else LS.del(PKEY); };
-const newP=()=>({classe:ID.classe,pseudo:ID.pseudo.trim(),juge:ID.juge.trim(),ia:parseInt(ID.ia,10),
-  essai:1,start:null,stop:null,dec:null,tries:[],stage:'run',chute:false,fin:null,id:null,srv:null});
-const calc=()=>calculer(P.ia,P.fin.essai,P.fin.sec,P.chute);
+const newP=(pg)=>({classe:ID.classe,pseudo:ID.pseudo.trim(),juge:ID.juge.trim(),
+  prog:pg.prog,libre:pg.libre,source:pg.source,figs:[],fr:[],cz:0,
+  essai:1,start:null,stop:null,dec:null,tries:[],stage:'compose',chute:false,fin:null,id:null,srv:null});
 const elapsed=()=>P&&P.start?Math.max(0,Math.floor(((P.stop||Date.now())-P.start)/1000)):0;
+const iaVise=()=>P.figs.reduce((a,g)=>a+g.n,0);
+const iaReal=fr=>P.figs.reduce((a,g,i)=>a+(fr[i]==='Oui'?g.n:0),0);
+const calc=()=>calculer(P.fin.ia,P.fin.essai,P.fin.sec,P.chute);
 
 /* Écran toujours allumé pendant le chrono (si le navigateur le permet) */
 let wl=null;
 async function keepAwake(){
   try{ if('wakeLock' in navigator && !wl){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{ wl=null; }); } }catch(e){}
+}
+
+/* =====================================================================
+   NIVEAUX VALIDÉS (lus dans l'app de validation)
+   ===================================================================== */
+async function loadProgress(classe,pseudo){
+  const ck='p5e_prog_'+classe+'_'+norm(pseudo);
+  const local=LS.get(ck,null);
+  let remote=null;
+  if(hasValid){
+    try{
+      const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),9000);
+      const r=await fetch(VALID_URL+'?action=progress&classe='+encodeURIComponent(classe)+'&pseudo='+encodeURIComponent(pseudo),{signal:ctl.signal});
+      clearTimeout(t);
+      const j=await r.json();
+      if(j&&j.ok) remote=j.items||{};
+    }catch(e){}
+  }
+  if(remote){
+    const prog=Object.assign({},local||{});
+    Object.keys(remote).forEach(k=>{ prog[k]=Math.max(prog[k]||0,remote[k]); });
+    LS.set(ck,prog);
+    return {prog,libre:false,source:'reseau'};
+  }
+  if(local) return {prog:local,libre:false,source:'appareil'};
+  return {prog:{},libre:true,source:'libre'};
+}
+const maxOf=(z,f)=>P.libre?3:Math.min(3,P.prog[fkey(z,f)]||0);
+function pool(){
+  const out=[];
+  ZONES.forEach(z=>z.figures.forEach(f=>{ const m=maxOf(z,f); if(m>=1) out.push({z,f,max:m}); }));
+  return out;
+}
+const countFound=()=>{ let c=0; ZONES.forEach(z=>z.figures.forEach(f=>{ c+=Math.min(3,P.prog[fkey(z,f)]||0); })); return c; };
+function composeStatus(){
+  const pl=pool(), n=P.figs.length, nd=Math.min(NB_FIG,pl.length);
+  const req=ZONES.filter(z=>pl.some(p=>p.z===z));
+  const miss=req.filter(z=>!P.figs.some(g=>g.z===z.id));
+  return {n,nd,req,miss,ok:(n===nd && miss.length===0 && nd>0)};
 }
 
 /* =====================================================================
@@ -287,6 +406,37 @@ function updateHeader(){
 }
 
 /* =====================================================================
+   VIGNETTES
+   ===================================================================== */
+function vignette(i,g,o){
+  const f=figOf(g.z,g.f), z=zoneOf(g.z), v=f?f.n[g.n-1]:'';
+  const id=ytId(v);
+  let media;
+  if(id){
+    const img='<img src="https://i.ytimg.com/vi/'+id+'/mqdefault.jpg" alt="" onerror="this.style.display=\'none\'">';
+    media = o.play
+      ? '<div class="video" data-id="'+id+'"><button class="play" data-act="play" aria-label="Lancer la vidéo de '+esc(g.f)+'">'+img+'<span class="tri"></span></button></div>'
+      : '<div class="thumb">'+img+'</div>';
+  } else {
+    media='<div class="consigne"><p>'+esc(ucfirst(v))+'</p><p class="soon">Vidéo bientôt disponible</p></div>';
+  }
+  let extra='';
+  if(o.ctl){
+    extra='<div class="ctl"><button data-act="mv" data-i="'+i+'" data-d="-1" '+(i===0?'disabled':'')+'>Avant</button>'+
+      '<button data-act="mv" data-i="'+i+'" data-d="1" '+(i===P.figs.length-1?'disabled':'')+'>Après</button>'+
+      '<button data-act="rm" data-i="'+i+'">Retirer</button></div>';
+  }
+  let cls='vg';
+  if(o.verdict){
+    const val=o.verdict.val, lk=o.verdict.lock?'disabled':'';
+    cls+= val==='Oui'?' res-ok':(val==='Non'?' res-no':'');
+    extra='<div class="ctl"><button class="vd '+(val==='Oui'?'ok':'')+'" data-act="vd" data-i="'+i+'" data-r="Oui" '+lk+'>Réalisée</button>'+
+      '<button class="vd '+(val==='Non'?'no':'')+'" data-act="vd" data-i="'+i+'" data-r="Non" '+lk+'>Non réalisée</button></div>';
+  }
+  return '<div class="'+cls+'">'+media+'<div class="cap"><b>'+(i+1)+'. '+esc(g.f)+'</b><span class="lvl">N'+g.n+'</span></div><div class="zn">'+esc(z?z.nom:'')+'</div>'+extra+'</div>';
+}
+
+/* =====================================================================
    ÉCRANS
    ===================================================================== */
 const R={};
@@ -295,15 +445,15 @@ R.home=()=>{
   let ban='';
   if(P){
     const sent=P.stage==='sent';
-    const canAbort=P.stage==='run' && !P.start && !P.tries.length;
+    const canAbort=P.stage==='compose' || (P.stage==='run' && !P.start && !P.tries.length);
     ban='<div class="resume"><p>'+(sent?'Dernier envoi : ':'Évaluation en cours : ')+'<b>'+esc(P.pseudo)+'</b> ('+esc(P.classe)+', juge : '+esc(P.juge)+').</p>'+
       '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="resume">'+(sent?'Voir le résultat':'Reprendre')+'</button>'+
       (sent?'<button class="btn sec" data-act="newstudent">Nouvel élève</button>':(canAbort?'<button class="btn sec" data-act="abandon">Abandonner</button>':''))+'</div></div>';
   }
   return ban+
-  '<div class="hero"><div><h1>PARKOUR<br><em>5e</em></h1><p class="lead">Évaluation : indice acrobatique, nombre d\u2019essais et chrono.</p></div>'+
+  '<div class="hero"><div><h1>PARKOUR<br><em>5e</em></h1><p class="lead">Évaluation : ton parcours de 8 figures, le nombre d\u2019essais et le chrono.</p></div>'+
   '<div class="slabs" style="grid-template-columns:repeat(2,1fr)">'+
-    '<button class="slab" data-act="begin"><b>Commencer l\u2019évaluation</b><span>Avec ton juge, chrono compris</span></button>'+
+    '<button class="slab" data-act="begin"><b>Commencer l\u2019évaluation</b><span>Compose ton parcours, puis go !</span></button>'+
     '<button class="slab" data-act="bareme"><b>Voir le barème</b><span>Comment ta note est calculée</span></button>'+
   '</div></div>';
 };
@@ -311,8 +461,9 @@ R.home=()=>{
 R.bareme=()=>{
   let ia='<tr><td>24 ou plus</td><td>10</td></tr>';
   for(let v=22;v>=8;v-=2) ia+='<tr><td>'+v+'</td><td>'+(2+(v-8)/2)+'</td></tr>';
-  ia+='<tr><td>moins de 8</td><td>1</td></tr>';
+  ia+='<tr><td>de 1 à 7</td><td>1</td></tr><tr><td>0 (rien de réalisé)</td><td>0</td></tr>';
   return '<h2>Le barème</h2><p class="note">Note finale sur 20 = I.A. (sur 10) + essais (sur 5) + temps (sur 5). Une chute non rattrapée donne 0/20.</p>'+
+  '<p class="note" style="margin-top:6px">L\u2019I.A. est calculé par l\u2019application : N1 = 1 point, N2 = 2 points, N3 = 3 points, pour chaque figure réalisée. Une figure non réalisée est retirée.</p>'+
   '<div class="cols">'+
   '<div class="panel"><h3>Indice acrobatique</h3><table class="tbl"><tr><th>I.A.</th><th>Note /10</th></tr>'+ia+'</table><p class="note" style="margin-top:8px">Un I.A. impair donne une demi-note (23 : 9,5).</p></div>'+
   '<div class="panel"><h3>Nombre d\u2019essais</h3><table class="tbl"><tr><th>Essai réussi</th><th>Note /5</th></tr><tr><td>1</td><td>5</td></tr><tr><td>2</td><td>4</td></tr><tr><td>3</td><td>3</td></tr><tr><td>4</td><td>2</td></tr><tr><td>5</td><td>1</td></tr></table></div>'+
@@ -324,18 +475,74 @@ R.ident=()=>{
   const chips=CLASSES.map(c=>'<button class="cl" data-act="cls" data-c="'+c+'" aria-pressed="'+(ID.classe===c)+'">'+c+'</button>').join('');
   return '<div class="panel"><h2>Qui passe l\u2019évaluation ?</h2>'+
   '<div class="field"><span class="lab">Ta classe</span><div class="cls">'+chips+'</div></div>'+
-  '<div class="field"><label for="ps">Ton pseudo</label><input type="text" id="ps" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(ID.pseudo)+'"></div>'+
+  '<div class="field"><label for="ps">Ton pseudo</label><input type="text" id="ps" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(ID.pseudo)+'">'+
+  '<p class="note" style="margin-top:6px">Écris-le exactement comme dans l\u2019app de validation : il sert à retrouver tes figures validées.</p></div>'+
   '<div class="field"><label for="jg">Pseudo de ton juge</label><input type="text" id="jg" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(ID.juge)+'"></div>'+
-  '<div class="field"><label for="ia">Ton indice acrobatique (I.A.)</label>'+
-    '<div class="stepper"><button data-act="iadec" aria-label="Moins un">\u2212</button><input type="text" id="ia" inputmode="numeric" maxlength="2" autocomplete="off" value="'+esc(ID.ia)+'"><button data-act="iainc" aria-label="Plus un">+</button></div>'+
-    '<p class="note" id="iaprev" style="margin-top:6px"></p></div>'+
   '<p class="err" id="err" role="alert"></p>'+
-  '<p class="note">Une fois le chrono lancé, ces informations ne pourront plus être modifiées.</p>'+
-  '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="identok">Continuer</button><button class="btn sec" data-act="home">Retour</button></div></div>';
+  '<div class="row" style="margin-top:6px"><button class="btn pri" data-act="identok">Continuer</button><button class="btn sec" data-act="home">Retour</button></div></div>';
 };
 
-function ctxHTML(){
-  return '<div class="ctx"><div><span class="k">Élève</span><b>'+esc(P.pseudo)+'</b></div><div><span class="k">Juge</span><b>'+esc(P.juge)+'</b></div><div><span class="k">Indice acrobatique</span><b>'+P.ia+'</b></div></div>';
+/* ---------- Composition du parcours ---------- */
+function chooserHTML(){
+  const zi=P.cz||0, z=ZONES[zi];
+  const tabs=ZONES.map((zz,i)=>'<button class="zt" role="tab" data-act="czone" data-zi="'+i+'" aria-selected="'+(i===zi)+'">'+esc(zz.nom)+'</button>').join('');
+  const tiles=z.figures.map((f,fi)=>{
+    const max=maxOf(z,f);
+    const cur=P.figs.find(g=>g.z===z.id&&g.f===f.nom);
+    const steps=[1,2,3].map(n=>{
+      if(n>max) return '<span class="step s'+n+' lock" role="img" aria-label="'+esc(f.nom+', niveau '+n+', non validé')+'">N'+n+lockSvg+'</span>';
+      const chosen=cur&&cur.n===n;
+      return '<button class="step s'+n+' '+(chosen?'done':'open')+'" data-act="pick" data-zi="'+zi+'" data-fi="'+fi+'" data-n="'+n+'" aria-pressed="'+(chosen?'true':'false')+'" aria-label="'+esc(f.nom+', niveau '+n+(chosen?', choisi':''))+'">N'+n+(chosen?'<span aria-hidden="true">\u2713</span>':'')+'</button>';
+    }).join('');
+    return '<div class="tile"><h3>'+esc(f.nom)+(max===0?'<span class="note" style="display:block;font-weight:400;font-size:1rem">pas encore validée</span>':'')+'</h3><div class="steps">'+steps+'</div></div>';
+  }).join('');
+  return '<div class="zones" role="tablist">'+tabs+'</div><div class="grid">'+tiles+'</div>';
+}
+
+function composeHTML(){
+  const st=composeStatus();
+  let info;
+  if(P.source==='reseau') info=countFound()+' niveau'+(countFound()>1?'x':'')+' validé'+(countFound()>1?'s':'')+' trouvé'+(countFound()>1?'s':'')+' pour '+esc(P.pseudo)+'. Si ce nombre te paraît faux, vérifie l\u2019orthographe de ton pseudo.';
+  else if(P.source==='appareil') info='Pas de connexion : tes validations sont lues sur cette tablette ('+countFound()+' niveaux).';
+  else info='Pas de connexion : choix libre, rien n\u2019est vérifié.';
+  let slots='';
+  for(let i=0;i<NB_FIG;i++){
+    const g=P.figs[i];
+    if(g) slots+=vignette(i,g,{play:true,ctl:true});
+    else slots+='<div class="vg empty">'+(i<st.nd?'Figure '+(i+1)+'<br>à choisir ci-dessous':'Place sans figure<br>(comptera 0)')+'</div>';
+  }
+  const cats=ZONES.map(z=>{
+    const need=st.req.indexOf(z)>=0, has=P.figs.some(g=>g.z===z.id);
+    return '<span class="cat '+(has?'ok':(need?'':'na'))+'">'+esc(z.nom)+(has?' \u2713':(need?'':' (aucune figure validée)'))+'</span>';
+  }).join('');
+  let todo='';
+  if(st.nd===0) todo='Tu n\u2019as validé aucune figure : valide d\u2019abord au moins un niveau dans l\u2019app de validation.';
+  else if(!st.ok){
+    const parts=[];
+    if(st.n<st.nd) parts.push('choisis encore '+(st.nd-st.n)+' figure'+(st.nd-st.n>1?'s':''));
+    if(st.miss.length) parts.push('il manque au moins 1 figure en '+st.miss.map(z=>z.nom.toLowerCase()).join(' et en '));
+    todo=ucfirst(parts.join(' ; '))+'.';
+  }
+  return '<h2>Compose ton parcours</h2>'+
+    '<p class="note">'+info+'</p>'+
+    '<p style="margin-top:8px">'+esc(P.pseudo)+' · juge : '+esc(P.juge)+'</p>'+
+    '<p style="margin-top:8px"><b>Figures : '+st.n+' / '+st.nd+'</b> · I.A. visé : <b>'+iaVise()+'</b></p>'+
+    (st.nd<NB_FIG&&st.nd>0?'<p class="note">Tu as validé '+st.nd+' figure'+(st.nd>1?'s':'')+' en tout : les places sans figure comptent 0.</p>':'')+
+    '<div class="cats" aria-label="Au moins 1 figure par catégorie">'+cats+'</div>'+
+    '<div class="vgs">'+slots+'</div>'+
+    '<p class="note bad" id="cmsg" role="status"></p>'+
+    '<h3 style="margin-top:8px">Choisis tes figures</h3>'+
+    '<p class="note">Touche un niveau pour l\u2019ajouter à ton parcours (dans l\u2019ordre où tu les feras). Retouche-le pour le retirer.</p>'+
+    chooserHTML()+
+    '<div class="sticky"><p class="note'+(st.ok?' ok':'')+'" style="margin-bottom:8px">'+(st.ok?'Parcours complet, I.A. visé : '+iaVise()+'.':esc(todo))+'</p>'+
+    '<div class="row" style="margin-top:0"><button class="btn pri" data-act="fixparcours" '+(st.ok?'':'disabled')+'>Valider mon parcours</button></div></div>';
+}
+
+/* ---------- Passage ---------- */
+function ctxHTML(real){
+  return '<div class="ctx"><div><span class="k">Élève</span><b>'+esc(P.pseudo)+'</b></div><div><span class="k">Juge</span><b>'+esc(P.juge)+'</b></div>'+
+    '<div><span class="k">I.A. visé</span><b>'+iaVise()+'</b></div>'+
+    (real!=null?'<div><span class="k">I.A. réalisé</span><b>'+real+'</b></div>':'')+'</div>';
 }
 function triesBlocks(){
   let h='';
@@ -348,39 +555,53 @@ function triesBlocks(){
 }
 function triesList(){
   if(!P.tries.length) return '';
-  return '<p class="hist">'+P.tries.map(t=>'Essai '+t.n+' : '+(t.res==='Chute'?'chute':'réussi')+' ('+fmtT(t.sec)+')').join(' · ')+'</p>';
+  return '<p class="hist">'+P.tries.map(t=>'Essai '+t.n+' : '+(t.res==='Chute'?'chute':'réussi')+' ('+fmtT(t.sec)+')').join(' \u00b7 ')+'</p>';
 }
 
 function runHTML(){
   const sub=!P.start?'ready':(!P.stop?'running':(P.dec?'confirm':'stopped'));
+  const showV=(sub!=='ready');
+  const allSet=P.fr.every(v=>!!v), anyNull=P.fr.some(v=>!v);
+  const vgs=P.figs.map((g,i)=>vignette(i,g,{play:sub==='ready',verdict:showV?{val:P.fr[i],lock:sub==='confirm'}:null})).join('');
   let ctrl='';
   if(sub==='ready'){
-    ctrl='<p class="note">Le juge lance le chrono quand l\u2019élève part.</p><div class="row"><button class="btn pri huge" data-act="depart">Départ</button></div>';
+    ctrl='<p class="note">Le juge lance le chrono quand l\u2019élève part.</p><div class="row">'+
+      '<button class="btn pri huge" data-act="depart">Départ</button>'+
+      (P.tries.length===0?'<button class="btn sec" data-act="editparcours">Modifier mon parcours</button>':'')+'</div>';
   } else if(sub==='running'){
-    ctrl='<p class="note">Le chrono continue même si la page est actualisée ou quittée.</p><div class="row"><button class="btn bad huge" data-act="arret">Arrêt</button></div>';
+    ctrl='<p class="note">Le juge indique pour chaque figure si elle est réalisée. Le chrono continue même si la page est actualisée ou quittée.</p>'+
+      (anyNull?'<div class="row" style="margin-top:8px"><button class="btn sec" data-act="vdrest">Toutes les figures restantes : non réalisées</button></div>':'')+
+      '<div class="row"><button class="btn bad huge" data-act="arret">Arrêt</button></div>';
   } else if(sub==='stopped'){
-    ctrl='<h2 style="margin-top:14px">Verdict de '+esc(P.juge)+'</h2><p>Le parcours a-t-il été réalisé sans chute ?</p>'+
-      '<div class="row"><button class="btn pri" data-act="dec" data-r="Réussi">Réussi, sans chute</button><button class="btn bad" data-act="dec" data-r="Chute">Chute</button></div>';
+    ctrl='<h2 style="margin-top:14px">Verdict de '+esc(P.juge)+'</h2>'+
+      (anyNull?'<p class="note bad">Indique d\u2019abord, pour chaque figure, si elle est réalisée ou non.</p><div class="row" style="margin-top:8px"><button class="btn sec" data-act="vdrest">Toutes les figures restantes : non réalisées</button></div>':'')+
+      '<p style="margin-top:8px">Le parcours a-t-il été réalisé sans chute ?</p>'+
+      '<div class="row"><button class="btn pri" data-act="dec" data-r="Réussi" '+(allSet?'':'disabled')+'>Réussi, sans chute</button><button class="btn bad" data-act="dec" data-r="Chute">Chute</button></div>';
   } else {
-    ctrl='<div class="warn">'+esc(P.juge)+', tu confirmes : <b>'+(P.dec==='Réussi'?'parcours réussi sans chute':'chute')+'</b> en '+fmtT(elapsed())+' ?</div>'+
+    ctrl='<div class="warn">'+esc(P.juge)+', tu confirmes : <b>'+(P.dec==='Réussi'?'parcours réussi sans chute':'chute')+'</b> en '+fmtT(elapsed())+' ?'+
+      (P.dec==='Chute'&&anyNull?' Les figures sans verdict compteront comme non réalisées.':'')+'</div>'+
       '<div class="row"><button class="btn pri" data-act="decok">Confirmer</button><button class="btn sec" data-act="decno">Corriger</button></div>';
   }
-  return '<div class="panel">'+ctxHTML()+'<h2 style="margin-top:14px">Essai '+P.essai+' sur '+MAX_ESSAIS+'</h2>'+triesBlocks()+
-    '<div class="chrono'+(sub==='running'?' live':'')+'" id="chr" role="timer">'+fmtT(elapsed())+'</div>'+ctrl+triesList()+'</div>';
+  return '<div class="panel wide">'+ctxHTML(showV?iaReal(P.fr):null)+'<h2 style="margin-top:14px">Essai '+P.essai+' sur '+MAX_ESSAIS+'</h2>'+triesBlocks()+
+    '<div class="chrono'+(sub==='running'?' live':'')+'" id="chr" role="timer">'+fmtT(elapsed())+'</div>'+ctrl+
+    '<div class="vgs">'+vgs+'</div>'+triesList()+'</div>';
 }
 
 function fallHTML(){
   const left=MAX_ESSAIS-P.essai;
-  return '<div class="panel">'+ctxHTML()+'<h2 style="margin-top:14px">Chute à l\u2019essai '+P.essai+'</h2>'+triesBlocks()+
-    '<p>Il reste '+left+' essai'+(left>1?'s':'')+'. Tu peux recommencer, ou arrêter ici (la note sera alors de 0/20).</p>'+triesList()+
+  return '<div class="panel">'+ctxHTML(null)+'<h2 style="margin-top:14px">Chute à l\u2019essai '+P.essai+'</h2>'+triesBlocks()+
+    '<p>Il reste '+left+' essai'+(left>1?'s':'')+'. Le parcours reste le même, les verdicts repartent à zéro. Tu peux recommencer, ou arrêter ici (la note sera alors de 0/20).</p>'+triesList()+
     '<div class="row"><button class="btn pri" data-act="newtry">Nouvel essai ('+(P.essai+1)+' sur '+MAX_ESSAIS+')</button><button class="btn sec" data-act="giveup">Terminer sans réussir</button></div></div>';
 }
 
+function figListHTML(fr){
+  return '<ol class="figlist">'+P.figs.map((g,i)=>'<li>'+esc(g.f)+' N'+g.n+' \u2014 '+(fr[i]==='Oui'?'<span class="y">réalisée</span>':'<span class="n">non réalisée</span>')+'</li>').join('')+'</ol>';
+}
 function breakdown(c){
   const f=P.fin;
-  let h='<dl class="recap"><dt>Indice acrobatique</dt><dd>'+P.ia+' \u2192 '+fmtN(c.ia)+' / 10</dd>';
+  let h='<dl class="recap"><dt>Indice acrobatique</dt><dd>'+f.ia+' réalisé sur '+iaVise()+' visé \u2192 '+fmtN(c.ia)+' / 10</dd>';
   if(P.chute){
-    h+='<dt>Parcours</dt><dd>Non réussi sans chute</dd><dt>Dernier essai</dt><dd>n° '+f.essai+' · '+fmtT(f.sec)+'</dd>';
+    h+='<dt>Parcours</dt><dd>Non réussi sans chute</dd><dt>Dernier essai</dt><dd>n° '+f.essai+' \u00b7 '+fmtT(f.sec)+'</dd>';
   } else {
     h+='<dt>Essai réussi</dt><dd>n° '+f.essai+' \u2192 '+fmtN(c.essais)+' / 5</dd><dt>Temps</dt><dd>'+fmtT(f.sec)+' \u2192 '+fmtN(c.temps)+' / 5</dd><dt>Chute</dt><dd>Non</dd>';
   }
@@ -389,11 +610,13 @@ function breakdown(c){
 function totalHTML(c){
   return '<div class="total '+(P.chute?'bad':'ok')+'">'+fmtN(c.final)+' / 20</div>'+(P.chute?'<p class="note bad">Chute : la note finale est de 0/20.</p>':'');
 }
+const finFr=()=>P.tries[P.tries.length-1].fr;
 
 function recapHTML(){
   const c=calc();
-  return '<div class="panel">'+ctxHTML()+'<h2 style="margin-top:14px">Ta note</h2>'+breakdown(c)+totalHTML(c)+
-    '<p class="note">Vérifie, puis envoie. Le résultat ne pourra plus être modifié.</p>'+
+  return '<div class="panel">'+ctxHTML(P.fin.ia)+'<h2 style="margin-top:14px">Ta note</h2>'+breakdown(c)+totalHTML(c)+
+    '<h3>Tes figures</h3>'+figListHTML(finFr())+
+    '<p class="note" style="margin-top:12px">Vérifie, puis envoie. Le résultat ne pourra plus être modifié.</p>'+
     '<p class="note" id="sendmsg" role="status" style="margin-top:8px"></p>'+
     '<div class="row"><button class="btn pri huge" data-act="send">Envoyer ma note</button></div>'+triesList()+'</div>';
 }
@@ -402,7 +625,8 @@ function sentHTML(){
   const s=P.srv, c=s?{ia:s.ia,essais:s.essais,temps:s.temps,final:s.final}:calc();
   const diff=s && Math.abs(s.final-calc().final)>0.001;
   return '<div class="panel"><div class="okmark" aria-hidden="true"></div><h2>Envoyé et bien reçu</h2>'+
-    '<p>Le tableau du professeur a enregistré ton évaluation.</p>'+ctxHTML()+breakdown(c)+totalHTML(c)+
+    '<p>Le tableau du professeur a enregistré ton évaluation.</p>'+ctxHTML(P.fin.ia)+breakdown(c)+totalHTML(c)+
+    '<h3>Tes figures</h3>'+figListHTML(finFr())+
     (diff?'<p class="note bad">La note enregistrée par le tableau diffère de ton calcul : c\u2019est celle-ci qui compte.</p>':'')+
     triesList()+
     '<div class="row"><button class="btn pri" data-act="newstudent">Nouvel élève</button></div></div>';
@@ -410,6 +634,7 @@ function sentHTML(){
 
 R.eval=()=>{
   if(!P) return R.home();
+  if(P.stage==='compose') return composeHTML();
   if(P.stage==='run') return runHTML();
   if(P.stage==='fall') return fallHTML();
   if(P.stage==='recap') return recapHTML();
@@ -422,27 +647,19 @@ R.eval=()=>{
 function render(){
   updateHeader();
   $app.innerHTML=R[V]();
-  if(V==='ident') updateIaPreview();
   if(V==='eval' && P && P.stage==='run' && P.start && !P.stop) keepAwake();
 }
 function go(v){ V=v; render(); window.scrollTo(0,0); }
 function setMsg(t,cls){ const m=document.getElementById('sendmsg'); if(m){ m.textContent=t; m.className='note '+(cls||''); } }
-
-function updateIaPreview(){
-  const el=document.getElementById('iaprev'); if(!el) return;
-  const v=parseInt(ID.ia,10);
-  el.textContent = (ID.ia!=='' && v>=0 && v<=60) ? 'Note I.A. : '+fmtN(noteIA(v))+' / 10' : '';
-}
 function identError(){
   if(!ID.classe) return 'Choisis ta classe.';
   const p=ID.pseudo.trim(), j=ID.juge.trim();
   if(p.length<2) return 'Écris ton pseudo (2 lettres minimum).';
   if(j.length<2) return 'Écris le pseudo de ton juge.';
   if(norm(j)===norm(p)) return 'Ton juge doit être une autre personne que toi.';
-  const v=parseInt(ID.ia,10);
-  if(!/^\d{1,2}$/.test(ID.ia.trim()) || !(v>=0&&v<=60)) return 'Indique ton indice acrobatique (un nombre entier).';
   return '';
 }
+function resetVerdicts(){ P.fr=P.figs.map(()=>null); }
 
 /* =====================================================================
    ACTIONS
@@ -457,50 +674,82 @@ document.addEventListener('click',async ev=>{
     case 'resume': go('eval'); break;
     case 'begin':
       if(P && P.stage!=='sent'){ go('eval'); break; }
-      P=null; persist(); ID.pseudo=''; ID.juge=''; ID.ia='';
+      P=null; persist(); ID.pseudo=''; ID.juge='';
       go('ident'); break;
     case 'abandon': P=null; persist(); go('home'); break;
-    case 'newstudent': P=null; persist(); ID.pseudo=''; ID.juge=''; ID.ia=''; go('home'); break;
+    case 'newstudent': P=null; persist(); ID.pseudo=''; ID.juge=''; go('home'); break;
     case 'cls':
       ID.classe=d.c;
       document.querySelectorAll('.cl').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===ID.classe)));
       break;
-    case 'iadec': case 'iainc': {
-      const inp=document.getElementById('ia');
-      let v=parseInt(inp.value,10); if(isNaN(v)) v=(a==='iainc'?0:1);
-      v=Math.max(0,Math.min(60,v+(a==='iainc'?1:-1)));
-      inp.value=String(v); ID.ia=String(v); updateIaPreview();
-      break; }
     case 'identok': {
       ID.pseudo=ID.pseudo.trim(); ID.juge=ID.juge.trim();
       const e=identError();
       if(e){ document.getElementById('err').textContent=e; return; }
-      P=newP(); persist(); go('eval');
+      $app.innerHTML='<div class="panel"><h2>Chargement</h2><p class="note">Lecture de tes figures validées…</p></div>';
+      const pg=await loadProgress(ID.classe,ID.pseudo);
+      P=newP(pg); persist(); go('eval');
       break; }
+
+    /* composition */
+    case 'czone': P.cz=+d.zi; persist(); render(); break;
+    case 'pick': {
+      const z=ZONES[+d.zi], f=z.figures[+d.fi], n=+d.n;
+      const idx=P.figs.findIndex(g=>g.z===z.id&&g.f===f.nom);
+      let msg='';
+      if(idx>=0){ if(P.figs[idx].n===n) P.figs.splice(idx,1); else P.figs[idx].n=n; }
+      else if(P.figs.length<NB_FIG) P.figs.push({z:z.id,f:f.nom,n});
+      else msg='Ton parcours est complet (8 figures) : retire une figure avant d\u2019en ajouter une autre.';
+      persist(); render();
+      if(msg){ const m=document.getElementById('cmsg'); if(m) m.textContent=msg; }
+      break; }
+    case 'mv': {
+      const i=+d.i, j=i+(+d.d);
+      if(j>=0&&j<P.figs.length){ const t=P.figs[i]; P.figs[i]=P.figs[j]; P.figs[j]=t; persist(); render(); }
+      break; }
+    case 'rm': P.figs.splice(+d.i,1); persist(); render(); break;
+    case 'fixparcours':
+      if(!composeStatus().ok) break;
+      resetVerdicts(); P.stage='run'; persist(); go('eval'); break;
+    case 'editparcours':
+      if(P.start||P.tries.length) break;
+      P.stage='compose'; persist(); render(); break;
+    case 'play': {
+      const box=el.closest('.video'), id=box.dataset.id;
+      box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist='+id+'" title="Vidéo de démonstration" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      break; }
+
+    /* passage */
     case 'depart': P.start=Date.now(); P.stop=null; persist(); render(); break;
     case 'arret': P.stop=Date.now(); persist(); render(); break;
-    case 'dec': P.dec=d.r; persist(); render(); break;
+    case 'vd': P.fr[+d.i]=d.r; persist(); render(); break;
+    case 'vdrest': P.fr=P.fr.map(v=>v||'Non'); persist(); render(); break;
+    case 'dec':
+      if(d.r==='Réussi' && P.fr.some(v=>!v)) break;
+      P.dec=d.r; persist(); render(); break;
     case 'decno': P.dec=null; persist(); render(); break;
     case 'decok': {
       const sec=Math.max(0,Math.floor((P.stop-P.start)/1000));
-      P.tries.push({n:P.essai,sec,res:P.dec});
-      if(P.dec==='Réussi'){ P.fin={essai:P.essai,sec}; P.chute=false; P.stage='recap'; P.id=uid(); }
+      const fr=P.fr.map(v=>v||'Non');
+      P.tries.push({n:P.essai,sec,res:P.dec,fr});
+      const real=iaReal(fr);
+      if(P.dec==='Réussi'){ P.fin={essai:P.essai,sec,ia:real}; P.chute=false; P.stage='recap'; P.id=uid(); }
       else if(P.essai<MAX_ESSAIS){ P.stage='fall'; }
-      else { P.fin={essai:P.essai,sec}; P.chute=true; P.stage='recap'; P.id=uid(); }
+      else { P.fin={essai:P.essai,sec,ia:real}; P.chute=true; P.stage='recap'; P.id=uid(); }
       P.dec=null; persist(); render();
       break; }
-    case 'newtry': P.essai++; P.start=null; P.stop=null; P.dec=null; P.stage='run'; persist(); render(); break;
+    case 'newtry': P.essai++; P.start=null; P.stop=null; P.dec=null; resetVerdicts(); P.stage='run'; persist(); render(); break;
     case 'giveup': {
       if(!confirm('Terminer sans réussir ? La note sera de 0/20.')) break;
       const last=P.tries[P.tries.length-1];
-      P.fin={essai:last.n,sec:last.sec}; P.chute=true; P.stage='recap'; P.id=uid(); persist(); render();
+      P.fin={essai:last.n,sec:last.sec,ia:iaReal(last.fr)}; P.chute=true; P.stage='recap'; P.id=uid(); persist(); render();
       break; }
     case 'send': {
       if(sending) return;
       sending=true; el.disabled=true; setMsg('Envoi en cours…','');
-      const rec={ id:P.id, ts:new Date().toISOString(), classe:P.classe, pseudo:P.pseudo, juge:P.juge, ia:P.ia,
-        essai:P.fin.essai, sec:P.fin.sec, chute:P.chute?'Oui':'Non',
-        detail:P.tries.map(t=>'E'+t.n+' '+(t.res==='Chute'?'chute':'réussi')+' '+fmtT(t.sec)).join(' ; ') };
+      const rec={ id:P.id, ts:new Date().toISOString(), classe:P.classe, pseudo:P.pseudo, juge:P.juge,
+        ia:P.fin.ia, iaVise:iaVise(), essai:P.fin.essai, sec:P.fin.sec, chute:P.chute?'Oui':'Non',
+        detail:(P.libre?'[choix libre hors connexion] ':'')+P.tries.map(t=>'E'+t.n+' '+(t.res==='Chute'?'chute':'réussi')+' '+fmtT(t.sec)).join(' ; ') };
       const res=await postRecord(rec);
       sending=false;
       if(res.ok){ P.stage='sent'; P.srv=res.notes||null; persist(); render(); }
@@ -518,7 +767,6 @@ document.addEventListener('input',ev=>{
   const t=ev.target;
   if(t.id==='ps') ID.pseudo=t.value;
   else if(t.id==='jg') ID.juge=t.value;
-  else if(t.id==='ia'){ ID.ia=t.value.replace(/\D/g,'').slice(0,2); if(t.value!==ID.ia) t.value=ID.ia; updateIaPreview(); }
 });
 
 /* Le chrono se recalcule depuis l'heure de départ enregistrée : il ne dépend jamais de la page */
@@ -526,7 +774,7 @@ setInterval(()=>{
   const c=document.getElementById('chr');
   if(c && P && P.start && !P.stop) c.textContent=fmtT(elapsed());
 },200);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && V==='eval') render(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && V==='eval' && P && P.stage==='run') render(); });
 
 render();
 </script>
